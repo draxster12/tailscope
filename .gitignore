@@ -1,0 +1,8 @@
+node_modules/
+.cache/
+memos/
+.env
+*.log
+
+# Demo video (uploaded separately, not in repo)
+demo/
