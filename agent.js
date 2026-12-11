@@ -11,6 +11,7 @@
 //   node agent.js <mint-address> [--out memo.md] [--json] [--no-cache]
 //   node agent.js --search bonk
 //   node agent.js --demo
+import { existsSync, readFileSync } from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -22,6 +23,22 @@ import { renderMemo, renderTerminal } from './src/memo.js';
 
 const DEMO_MINT = 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263'; // BONK
 const ROOT = dirname(fileURLToPath(import.meta.url));
+
+// Load a local .env (next to agent.js) if present, so `cp .env.example .env`
+// works as documented. Zero-dependency KEY=VALUE parsing; variables already
+// set in the shell win. Values are never logged.
+function loadDotEnv() {
+  const path = join(ROOT, '.env');
+  if (!existsSync(path)) return;
+  for (const line of readFileSync(path, 'utf8').split(/\r?\n/)) {
+    const m = line.match(/^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)\s*$/);
+    if (!m || line.trimStart().startsWith('#')) continue;
+    const [, name, raw] = m;
+    if (process.env[name] !== undefined) continue;
+    process.env[name] = raw.replace(/^(['"])(.*)\1$/, '$2');
+  }
+}
+loadDotEnv();
 
 function parseArgs(argv) {
   const args = { mint: null, search: null, demo: false, json: false, out: null, noCache: false, noWrite: false, help: false };
@@ -53,7 +70,7 @@ Options:
   --json          Print the full report as JSON instead of the terminal summary
   --no-cache      Bypass the 5-minute response cache
 
-Environment:
+Environment (shell variables, or a .env file next to agent.js — see .env.example):
   COINGECKO_API_KEY   Optional. Without it, free mode (GeckoTerminal + public CoinGecko).
   COINGECKO_PLAN      "pro" (default, Analyst/Lite keys) or "demo".
   SOLANA_RPC_URL      Optional. Defaults to https://api.mainnet-beta.solana.com
