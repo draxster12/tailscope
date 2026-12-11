@@ -59,7 +59,7 @@ Full generated memos are in [`examples/`](examples/) — [BONK](examples/bonk-me
 
 ## Setup
 
-TailScope runs with **zero configuration** in free mode. Optional environment variables (see [`.env.example`](.env.example) — copy it, never commit a real key):
+TailScope runs with **zero configuration** in free mode. Optional environment variables (see [`.env.example`](.env.example) — `cp .env.example .env` and fill it in, or export them in your shell; a `.env` file next to `agent.js` is loaded automatically, and shell variables win. Never commit a real key):
 
 | Variable | Purpose |
 |---|---|
@@ -78,7 +78,7 @@ CoinGecko data is the core of the product, in both modes:
 - **CoinGecko categories + markets** (`/coins/categories/list`, `/coins/markets?category=…`) — same-category comparables table (top 5 by market cap) so a token's size is judged against its peers, not in a vacuum.
 - **GeckoTerminal API** (CoinGecko's on-chain DEX data, `api.geckoterminal.com`, no key required) — this is what covers the true long tail: on-chain price, FDV, total DEX reserve, pool list with per-pool reserve/volume/buy-sell counts (normalised when the token is the quote side), oldest-pool age, holder count and distribution, GT score, honeypot flag, and developer holding percentage.
 
-With an Analyst key the same code paths run against `pro-api.coingecko.com` at Analyst rate limits; without one it degrades gracefully to the public endpoint plus GeckoTerminal. Responses are cached for 5 minutes and retried with backoff on 429/5xx, so repeated runs don't burn quota.
+With an Analyst key the same code paths run against `pro-api.coingecko.com` at Analyst rate limits; without one it degrades gracefully to the public endpoint plus GeckoTerminal. Responses are cached for 5 minutes and retried with backoff on 429/5xx, so repeated runs don't burn quota. The example memos in [`examples/`](examples/) were generated with a complimentary Analyst key — their source footers cite `pro-api.coingecko.com` URLs, so judges can see exactly which endpoints produced each figure.
 
 Data attribution: market and on-chain DEX data by [CoinGecko](https://www.coingecko.com) / [GeckoTerminal](https://www.geckoterminal.com), credited in every terminal summary and memo.
 
